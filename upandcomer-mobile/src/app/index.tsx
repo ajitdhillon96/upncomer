@@ -59,6 +59,10 @@ export default function HomeScreen() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedProvider, setSelectedProvider] = useState<(typeof providers)[number] | null>(null);
+  const [bookingStep, setBookingStep] = useState<'details' | 'confirmation' | null>(null);
+  const [bookingDate, setBookingDate] = useState('');
+  const [bookingTime, setBookingTime] = useState('');
+  const [bookingNotes, setBookingNotes] = useState('');
   const [openBusinessFaq, setOpenBusinessFaq] = useState<number | null>(null);
   const businessScrollRef = useRef<ScrollView>(null);
 
@@ -212,6 +216,104 @@ export default function HomeScreen() {
     );
   }
 
+  if (selectedProvider && bookingStep === 'details') {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" />
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.profileScreen}>
+          <Pressable
+            style={styles.profileBackButton}
+            onPress={() => setBookingStep(null)}
+            accessibilityRole="button"
+            accessibilityLabel="Back to provider profile"
+          >
+            <Text style={styles.backText}>‹  Back to provider profile</Text>
+          </Pressable>
+
+          <Text style={styles.profileSectionTitle}>Booking details</Text>
+          <Text style={styles.profileBodyText}>
+            Request a time with {selectedProvider.name}. This is a demo request and does not create a real appointment.
+          </Text>
+
+          <Text style={styles.formLabel}>Preferred date</Text>
+          <TextInput
+            style={styles.formInput}
+            placeholder="e.g. Saturday, December 5"
+            placeholderTextColor="#85818E"
+            value={bookingDate}
+            onChangeText={setBookingDate}
+          />
+
+          <Text style={styles.formLabel}>Preferred time</Text>
+          <TextInput
+            style={styles.formInput}
+            placeholder="e.g. 10:00 AM"
+            placeholderTextColor="#85818E"
+            value={bookingTime}
+            onChangeText={setBookingTime}
+          />
+
+          <Text style={styles.formLabel}>Notes for the provider</Text>
+          <TextInput
+            style={[styles.formInput, styles.formTextArea]}
+            placeholder="Tell them anything helpful about the job..."
+            placeholderTextColor="#85818E"
+            value={bookingNotes}
+            onChangeText={setBookingNotes}
+            multiline
+            textAlignVertical="top"
+          />
+
+          <Pressable
+            style={styles.profilePrimaryButton}
+            onPress={() => setBookingStep('confirmation')}
+            accessibilityRole="button"
+            accessibilityLabel="Submit demo booking request"
+          >
+            <Text style={styles.profilePrimaryButtonText}>Submit demo request</Text>
+          </Pressable>
+          <Text style={styles.demoNote}>Demo only — no payment, account, or real provider notification is connected.</Text>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (selectedProvider && bookingStep === 'confirmation') {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" />
+        <View style={styles.confirmationScreen}>
+          <Text style={styles.confirmationIcon}>✓</Text>
+          <Text style={styles.confirmationTitle}>Request sent</Text>
+          <Text style={styles.confirmationText}>
+            Your demo request for {selectedProvider.name} has been recorded for {bookingDate || 'your preferred date'} at {bookingTime || 'your preferred time'}.
+          </Text>
+          <View style={styles.confirmationCard}>
+            <Text style={styles.confirmationCardLabel}>SERVICE</Text>
+            <Text style={styles.confirmationCardValue}>{selectedProvider.service}</Text>
+            <Text style={styles.confirmationCardLabel}>STARTING PRICE</Text>
+            <Text style={styles.confirmationCardValue}>From {selectedProvider.price}</Text>
+          </View>
+          <Pressable
+            style={styles.profilePrimaryButton}
+            onPress={() => {
+              setBookingStep(null);
+              setSelectedProvider(null);
+              setBookingDate('');
+              setBookingTime('');
+              setBookingNotes('');
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Return to browsing"
+          >
+            <Text style={styles.profilePrimaryButtonText}>Continue browsing</Text>
+          </Pressable>
+          <Text style={styles.demoNote}>Production version: payment, identity verification, provider notifications, and real booking status would be added later.</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   if (selectedProvider) {
     return (
       <SafeAreaView style={styles.safe}>
@@ -263,7 +365,7 @@ export default function HomeScreen() {
 
           <Pressable
             style={styles.profilePrimaryButton}
-            onPress={() => {}}
+            onPress={() => setBookingStep('details')}
             accessibilityRole="button"
             accessibilityLabel={`Book ${selectedProvider.name}`}
           >
@@ -554,6 +656,73 @@ const styles = StyleSheet.create({
     color: '#85818E',
     fontSize: 10,
     marginTop: 8,
+  },
+  formLabel: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '800',
+    marginTop: 18,
+    marginBottom: 7,
+  },
+  formInput: {
+    backgroundColor: CARD,
+    borderWidth: 1,
+    borderColor: '#393541',
+    borderRadius: 11,
+    color: '#FFFFFF',
+    fontSize: 13,
+    paddingHorizontal: 13,
+    paddingVertical: 13,
+  },
+  formTextArea: {
+    minHeight: 105,
+  },
+  confirmationScreen: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  confirmationIcon: {
+    color: PURPLE,
+    fontSize: 56,
+    fontWeight: '900',
+    textAlign: 'center',
+  },
+  confirmationTitle: {
+    color: '#FFFFFF',
+    fontSize: 30,
+    fontWeight: '900',
+    textAlign: 'center',
+    marginTop: 12,
+  },
+  confirmationText: {
+    color: '#AAA5B3',
+    fontSize: 13,
+    lineHeight: 21,
+    textAlign: 'center',
+    marginTop: 12,
+  },
+  confirmationCard: {
+    backgroundColor: CARD,
+    borderWidth: 1,
+    borderColor: '#393541',
+    borderRadius: 13,
+    padding: 17,
+    marginTop: 24,
+  },
+  confirmationCardLabel: {
+    color: '#A78BFA',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+    marginTop: 4,
+  },
+  confirmationCardValue: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
+    marginTop: 5,
+    marginBottom: 12,
   },
   profilePrimaryButton: {
     backgroundColor: PURPLE,
