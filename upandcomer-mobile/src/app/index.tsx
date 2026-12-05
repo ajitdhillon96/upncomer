@@ -87,7 +87,7 @@ export default function HomeScreen() {
         setProviderFormError('Complete the required fields and confirm the verification acknowledgement.');
         return;
       }
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(providerForm.email.trim())) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(providerForm.email.trim())) {
         setProviderFormError('Enter a valid email address so we can follow up.');
         return;
       }
