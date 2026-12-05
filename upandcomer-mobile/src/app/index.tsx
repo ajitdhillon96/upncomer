@@ -64,10 +64,121 @@ export default function HomeScreen() {
   const [bookingTime, setBookingTime] = useState('');
   const [bookingNotes, setBookingNotes] = useState('');
   const [openBusinessFaq, setOpenBusinessFaq] = useState<number | null>(null);
+  const [showProviderForm, setShowProviderForm] = useState(false);
+  const [providerFormSubmitted, setProviderFormSubmitted] = useState(false);
+  const [backgroundCheckConsent, setBackgroundCheckConsent] = useState(false);
+  const [providerFormError, setProviderFormError] = useState('');
+  const [providerForm, setProviderForm] = useState({
+    businessName: '',
+    contactName: '',
+    category: '',
+    serviceArea: '',
+    startingPrice: '',
+    email: '',
+    description: '',
+  });
   const businessScrollRef = useRef<ScrollView>(null);
 
   useEffect(() => {
-    if (experience === 'business') {
+    if (experience === 'business' && showProviderForm) {
+    const submitProviderInterest = () => {
+      const required = [providerForm.businessName, providerForm.contactName, providerForm.category, providerForm.serviceArea, providerForm.email];
+      if (required.some(value => !value.trim()) || !backgroundCheckConsent) {
+        setProviderFormError('Complete the required fields and confirm the verification acknowledgement.');
+        return;
+      }
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(providerForm.email.trim())) {
+        setProviderFormError('Enter a valid email address so we can follow up.');
+        return;
+      }
+      setProviderFormError('');
+      setProviderFormSubmitted(true);
+    };
+
+    return (
+      <SafeAreaView style={styles.safe}>
+        <StatusBar barStyle="light-content" />
+        <View style={styles.businessHeader}>
+          <View>
+            <Text style={styles.logo}>up<Text style={styles.logoPurple}>&</Text>comer.</Text>
+            <Text style={styles.tagline}>PROVIDER INTEREST</Text>
+          </View>
+          <Pressable style={styles.switchButton} onPress={() => setShowProviderForm(false)}>
+            <Text style={styles.switchButtonText}>Back</Text>
+          </Pressable>
+        </View>
+        {providerFormSubmitted ? (
+          <View style={styles.providerSuccess}>
+            <Text style={styles.confirmationIcon}>✓</Text>
+            <Text style={styles.confirmationTitle}>You're on our provider list.</Text>
+            <Text style={styles.confirmationText}>
+              Thanks, {providerForm.contactName}. Your demo interest form is complete. No account has been created and no background check has been run.
+            </Text>
+            <View style={styles.confirmationCard}>
+              <Text style={styles.confirmationCardLabel}>BUSINESS</Text>
+              <Text style={styles.confirmationCardValue}>{providerForm.businessName}</Text>
+              <Text style={styles.confirmationCardLabel}>SERVICE CATEGORY</Text>
+              <Text style={styles.confirmationCardValue}>{providerForm.category}</Text>
+              <Text style={styles.confirmationCardLabel}>CONTACT EMAIL</Text>
+              <Text style={styles.confirmationCardValue}>{providerForm.email}</Text>
+            </View>
+            <Pressable style={styles.profilePrimaryButton} onPress={() => {
+              setShowProviderForm(false);
+              setProviderFormSubmitted(false);
+              setBackgroundCheckConsent(false);
+              setProviderFormError('');
+              setProviderForm({ businessName: '', contactName: '', category: '', serviceArea: '', startingPrice: '', email: '', description: '' });
+              setExperience('choice');
+            }}>
+              <Text style={styles.profilePrimaryButtonText}>Back to Up&comer</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.providerFormScreen}>
+            <Text style={styles.eyebrow}>LET'S GET YOU DISCOVERED</Text>
+            <Text style={styles.providerFormTitle}>Tell us about your business.</Text>
+            <Text style={styles.providerFormIntro}>Share a few details about the service you offer. This demo form helps us understand the providers who want to join Up&comer.</Text>
+
+            <Text style={styles.formLabel}>Business or provider name *</Text>
+            <TextInput style={styles.formInput} placeholder="e.g. Darius Hauling" placeholderTextColor="#85818E" value={providerForm.businessName} onChangeText={value => setProviderForm(current => ({ ...current, businessName: value }))} />
+
+            <Text style={styles.formLabel}>Your name *</Text>
+            <TextInput style={styles.formInput} placeholder="Full name" placeholderTextColor="#85818E" value={providerForm.contactName} onChangeText={value => setProviderForm(current => ({ ...current, contactName: value }))} />
+
+            <Text style={styles.formLabel}>Service category *</Text>
+            <TextInput style={styles.formInput} placeholder="e.g. Junk removal, lawn care, hair" placeholderTextColor="#85818E" value={providerForm.category} onChangeText={value => setProviderForm(current => ({ ...current, category: value }))} />
+
+            <Text style={styles.formLabel}>Where do you provide services? *</Text>
+            <TextInput style={styles.formInput} placeholder="City, neighborhoods, or ZIP codes" placeholderTextColor="#85818E" value={providerForm.serviceArea} onChangeText={value => setProviderForm(current => ({ ...current, serviceArea: value }))} />
+
+            <Text style={styles.formLabel}>Starting price (optional)</Text>
+            <TextInput style={styles.formInput} placeholder="e.g. $75 per pickup" placeholderTextColor="#85818E" value={providerForm.startingPrice} onChangeText={value => setProviderForm(current => ({ ...current, startingPrice: value }))} />
+
+            <Text style={styles.formLabel}>Contact email *</Text>
+            <TextInput style={styles.formInput} placeholder="you@example.com" placeholderTextColor="#85818E" keyboardType="email-address" autoCapitalize="none" value={providerForm.email} onChangeText={value => setProviderForm(current => ({ ...current, email: value }))} />
+
+            <Text style={styles.formLabel}>What services do you offer? (optional)</Text>
+            <TextInput style={[styles.formInput, styles.formTextArea]} placeholder="Briefly describe your services and what makes your business stand out." placeholderTextColor="#85818E" multiline textAlignVertical="top" value={providerForm.description} onChangeText={value => setProviderForm(current => ({ ...current, description: value }))} />
+
+            <Pressable style={styles.consentRow} onPress={() => setBackgroundCheckConsent(value => !value)} accessibilityRole="checkbox" accessibilityState={{ checked: backgroundCheckConsent }}>
+              <View style={[styles.consentBox, backgroundCheckConsent && styles.consentBoxChecked]}>
+                {backgroundCheckConsent && <Text style={styles.consentCheck}>✓</Text>}
+              </View>
+              <Text style={styles.consentText}>I understand identity or background verification may be required before a provider profile can go live, and I agree to be contacted about that process. *</Text>
+            </Pressable>
+
+            {providerFormError.length > 0 && <Text style={styles.providerFormError}>{providerFormError}</Text>}
+            <Pressable style={styles.profilePrimaryButton} onPress={submitProviderInterest}>
+              <Text style={styles.profilePrimaryButtonText}>Submit provider interest</Text>
+            </Pressable>
+            <Text style={styles.demoNote}>Demo only — this form is not transmitted or stored, does not create an account, and does not initiate a background check.</Text>
+          </ScrollView>
+        )}
+      </SafeAreaView>
+    );
+  }
+
+  if (experience === 'business') {
       requestAnimationFrame(() => businessScrollRef.current?.scrollTo({ y: 0, animated: false }));
     }
   }, [experience]);
@@ -179,10 +290,14 @@ export default function HomeScreen() {
               <Text style={styles.businessBenefitText}>Keep customer requests, bookings, and appointments organized.</Text>
             </View>
           </View>
-          <Pressable style={styles.businessPrimaryButton} onPress={() => {}}>
-            <Text style={styles.businessPrimaryButtonText}>Get started — coming soon</Text>
+          <Pressable style={styles.businessPrimaryButton} onPress={() => {
+            setProviderFormError('');
+            setProviderFormSubmitted(false);
+            setShowProviderForm(true);
+          }}>
+            <Text style={styles.businessPrimaryButtonText}>Start your provider profile  →</Text>
           </Pressable>
-          <Text style={styles.businessComingSoonNote}>Business registration is not available in this demo yet.</Text>
+          <Text style={styles.businessComingSoonNote}>Preview the provider sign-up experience. No account is created in this demo.</Text>
           <View style={styles.businessFaqSection}>
             <Text style={styles.businessFaqHeading}>Frequently asked questions</Text>
             {[
@@ -893,6 +1008,68 @@ const styles = StyleSheet.create({
     fontSize: 10,
     textAlign: 'center',
     marginTop: 9,
+  },
+  providerFormScreen: {
+    paddingHorizontal: SIDE,
+    paddingTop: 27,
+    paddingBottom: 42,
+  },
+  providerFormTitle: {
+    color: '#FFFFFF',
+    fontSize: 30,
+    lineHeight: 36,
+    fontWeight: '900',
+    letterSpacing: -0.8,
+  },
+  providerFormIntro: {
+    color: '#A39EAA',
+    fontSize: 12,
+    lineHeight: 19,
+    marginTop: 10,
+    marginBottom: 8,
+  },
+  providerSuccess: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: SIDE,
+    paddingBottom: 25,
+  },
+  consentRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    marginTop: 20,
+    gap: 11,
+  },
+  consentBox: {
+    width: 21,
+    height: 21,
+    borderWidth: 1,
+    borderColor: '#77658F',
+    borderRadius: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 1,
+  },
+  consentBoxChecked: {
+    backgroundColor: PURPLE,
+    borderColor: PURPLE,
+  },
+  consentCheck: {
+    color: '#17121F',
+    fontSize: 14,
+    fontWeight: '900',
+  },
+  consentText: {
+    flex: 1,
+    color: '#B7B1C0',
+    fontSize: 11,
+    lineHeight: 17,
+  },
+  providerFormError: {
+    color: '#FCA5A5',
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 13,
   },
   businessFaqSection: {
     marginTop: 31,
